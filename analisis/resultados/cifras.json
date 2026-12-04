@@ -1,0 +1,34 @@
+{
+  "carpetas_totales":692273,
+  "colonias_universo":1820,
+  "f1_categorias":56846,
+  "quitadas_por_corte":359,
+  "f2_corte_fechas":56487,
+  "quitadas_sin_lugar":3627,
+  "quitadas_indeterminada":455,
+  "pct_sin_lugar_por_categoria":{
+    "ROBO A NEGOCIO CON VIOLENCIA":2.2,
+    "ROBO A REPARTIDOR CON Y SIN VIOLENCIA":5.8,
+    "ROBO A TRANSEUNTE EN VÍA PÚBLICA CON Y SIN VIOLENCIA":3.2,
+    "ROBO DE VEHÍCULO CON Y SIN VIOLENCIA":12.1
+  },
+  "f3_con_lugar":52860,
+  "quitadas_duplicados":2,
+  "f4_final":52858,
+  "final_por_anio":{
+    "2022":19427,
+    "2023":17129,
+    "2024":16302
+  },
+  "colonias_invisibles":42,
+  "delitos_2024_en_invisibles":57,
+  "percentil_50":4.25,
+  "percentil_90":24.5,
+  "colonias_por_grupo":{
+    "bajas":910,
+    "medias":726,
+    "top":184
+  },
+  "patrullas_mal_asignadas":160,
+  "prediccion_se_sostiene":true
+}
