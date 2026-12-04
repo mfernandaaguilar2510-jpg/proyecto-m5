@@ -6,44 +6,189 @@
 <title>Crimen y vigilancia en la Ciudad de México</title>
 <style>
   body { font-family: Georgia, serif; line-height: 1.6; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem; color: #1c1c1c; background: #fdfdfb; }
-  h1, h2 { font-family: Helvetica, Arial, sans-serif; line-height: 1.25; }
+  h1, h2, h3 { font-family: Helvetica, Arial, sans-serif; line-height: 1.25; }
   figure { margin: 2rem 0; }
   figure img { max-width: 100%; height: auto; }
-  figcaption, footer { font-size: 0.9rem; color: #555; }
+  figcaption, footer, .nota { font-size: 0.9rem; color: #555; }
+  .pendiente { background: #fff4d6; border-left: 4px solid #f2a600; padding: 0.5rem 1rem; }
+
+  /* Tabla 1: pestanas hechas solo con HTML y CSS (sin JavaScript) */
+  .pestanas input { position: absolute; opacity: 0; }
+  .pestanas label { display: inline-block; font-family: Helvetica, Arial, sans-serif; font-size: 0.9rem;
+    padding: 0.35rem 0.8rem; margin: 0 0.25rem 0.5rem 0; border: 1px solid #ccc; border-radius: 999px; cursor: pointer; }
+  .pestanas input:checked + label { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
+  .pestanas input:focus-visible + label { outline: 2px solid #257de0; outline-offset: 2px; }
+  .vista { display: none; overflow-x: auto; }
+  #ver-faltante:checked ~ .vista-faltante,
+  #ver-sobrante:checked ~ .vista-sobrante,
+  #ver-ambas:checked ~ .vista-ambas { display: block; }
+  table { border-collapse: collapse; width: 100%; font-family: Helvetica, Arial, sans-serif; font-size: 0.85rem; }
+  th, td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #e5e5e5; text-align: left; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  details { margin: 0.5rem 0 1rem; }
+  details table { max-width: 30rem; }
+  summary { cursor: pointer; font-family: Helvetica, Arial, sans-serif; font-size: 0.9rem; color: #2370cd; }
 </style>
 </head>
 <body>
 <header>
   <h1>Crimen y vigilancia en la Ciudad de México</h1>
-  <p>Maria Fernanda Aguilar Reyes</p>
+  <p>Maria Fernanda Aguilar Reyes. Diciembre de 2026.</p>
 </header>
 <main>
   <section>
     <h2>La pregunta</h2>
-    <p>Escribe aquí tu pregunta y por qué importa.</p>
+    <p>Si 1,000 patrullas se repartieran entre las colonias de la CDMX según los robos denunciados en 2022 y 2023, ¿qué colonias habrían recibido más o menos patrullas de las que sugieren las denuncias de 2024?</p>
   </section>
+
   <section>
     <h2>El modelo</h2>
-    <p>Jugadores, decisiones, equilibrio y la predicción que vas a contrastar.</p>
+    <p>Uso el juego de inspección. La <strong>policía</strong> decide si vigila una zona; el <strong>infractor</strong> decide si comete un delito y dónde, y puede intuir dónde suele estar la policía.</p>
+    <ul>
+      <li>Infractor: gana <em>g</em> si delinque y no hay vigilancia; pierde <em>p</em> (el castigo) si lo atrapan; 0 si no delinque.</li>
+      <li>Policía: paga <em>c</em> cada vez que vigila; sufre <em>L</em> (daño del delito) si hay delito y no vigiló.</li>
+    </ul>
+    <p>No hay equilibrio en estrategias puras, solo uno mixto. La policía vigila con probabilidad <em>q*</em> = <em>g</em> / (<em>g</em> + <em>p</em>) y el infractor delinque con probabilidad <em>r*</em> = <em>c</em> / <em>L</em>: cada probabilidad depende de los pagos del otro jugador.</p>
+    <p>¿Por qué es un problema público? El equilibrio pide vigilancia aleatoria. Una regla fija (repartir patrullas según el delito del pasado) se puede explotar, llega tarde si el delito se mueve, se refuerza sola porque donde hay más policía se registran más denuncias, y reparte mal un recurso público.</p>
+    <p><strong>Predicción.</strong> Divido las colonias por su predicción para 2024: top (percentil 90 o más), medias (percentil 50 a 90) y bajas (menos del percentil 50). Si la vigilancia predecible desplaza el delito, en las colonias top deberían sobrar patrullas (error promedio positivo) y en las medias deberían faltar (error promedio negativo).</p>
   </section>
+
   <section>
     <h2>Los datos</h2>
-    <p>Qué datos usas, de qué periodo y qué filtros aplicaste.</p>
+    <p>Carpetas de investigación de la FGJ de la Ciudad de México, hechos de 2022 a 2024. Uso cuatro categorías de robo que ocurren en la calle: a transeúnte en vía pública, de vehículo, a repartidor y a negocio con violencia.</p>
+    <ul>
+      <li>Robos de esas cuatro categorías: <span data-cifra="f1_categorias">56,846</span> carpetas.</li>
+      <li>Solo carpetas abiertas hasta el 31 de enero del año siguiente, para que los tres años sean comparables: se quitan <span data-cifra="quitadas_por_corte">359</span>.</li>
+      <li>Sin colonia o sin alcaldía (incluye "CDMX (indeterminada)"): se quitan <span data-cifra="quitadas_sin_lugar">3,627</span>. En robo de vehículo falta la colonia en <span data-cifra="pct_sin_lugar_vehiculo">12.1</span>% de las carpetas.</li>
+      <li>Filas repetidas: se quitan <span data-cifra="quitadas_duplicados">2</span>.</li>
+      <li>Quedan <span data-cifra="f4_final">52,858</span> carpetas en <span data-cifra="colonias_universo">1,820</span> colonias (par colonia + alcaldía).
+        <!-- inicio colonias por alcaldia: la genera analisis/pagina.py, no editar a mano -->
+        <details>
+          <summary>Ver colonias y carpetas por alcaldía</summary>
+          <table>
+            <thead><tr><th>Alcaldía</th><th class='num'>Colonias</th><th class='num'>Carpetas de robo 2022–2024</th></tr></thead>
+            <tbody>
+<tr><td>Iztapalapa</td><td class='num'>221</td><td class='num'>9,846</td></tr>
+<tr><td>Gustavo A. Madero</td><td class='num'>193</td><td class='num'>6,112</td></tr>
+<tr><td>Cuauhtemoc</td><td class='num'>55</td><td class='num'>5,355</td></tr>
+<tr><td>Coyoacan</td><td class='num'>124</td><td class='num'>4,181</td></tr>
+<tr><td>Alvaro Obregon</td><td class='num'>254</td><td class='num'>4,044</td></tr>
+<tr><td>Venustiano Carranza</td><td class='num'>87</td><td class='num'>3,430</td></tr>
+<tr><td>Tlalpan</td><td class='num'>175</td><td class='num'>3,311</td></tr>
+<tr><td>Benito Juarez</td><td class='num'>73</td><td class='num'>3,210</td></tr>
+<tr><td>Miguel Hidalgo</td><td class='num'>113</td><td class='num'>3,027</td></tr>
+<tr><td>Iztacalco</td><td class='num'>64</td><td class='num'>2,699</td></tr>
+<tr><td>Azcapotzalco</td><td class='num'>97</td><td class='num'>2,482</td></tr>
+<tr><td>Tlahuac</td><td class='num'>90</td><td class='num'>1,935</td></tr>
+<tr><td>Xochimilco</td><td class='num'>127</td><td class='num'>1,648</td></tr>
+<tr><td>La Magdalena Contreras</td><td class='num'>56</td><td class='num'>873</td></tr>
+<tr><td>Cuajimalpa De Morelos</td><td class='num'>56</td><td class='num'>428</td></tr>
+<tr><td>Milpa Alta</td><td class='num'>35</td><td class='num'>277</td></tr>
+            </tbody>
+            <tfoot><tr><th>Total</th><th class='num'>1,820</th><th class='num'>52,858</th></tr></tfoot>
+          </table>
+        </details>
+        <p class="nota">Colonias: todas las que aparecen en las bases con cualquier delito; algunas no tuvieron ninguno de los cuatro robos y entran con 0. Carpetas: robos de las cuatro categorías que quedan después de los filtros.</p>
+        <!-- fin colonias por alcaldia -->
+      </li>
+    </ul>
+    <p>La predicción para 2024 es el promedio de 2022 y 2023. Las 1,000 patrullas se reparten en proporción a esa predicción (método del mayor residuo) y se comparan con el reparto que se habría hecho conociendo las denuncias de 2024. El <strong>error</strong> es patrullas asignadas menos patrullas ideales: positivo, sobraron; negativo, faltaron.</p>
   </section>
+
   <section>
     <h2>Resultados</h2>
+
     <figure>
-      <!-- <img src="figuras/nombre_de_tu_figura.png" alt="Describe la figura"> -->
-      <figcaption>Qué muestra la figura, en una oración.</figcaption>
+      <img src="figuras/error_por_grupo.png" alt="Patrullas de más o de menos que recibe cada grupo de colonias (bajas, medias y top) de las 1,000 repartidas, con intervalos de confianza, en dos versiones: patrullas redondeadas y cuotas sin redondear.">
+      <figcaption>Cuántas patrullas de más (+) o de menos (−) recibe cada grupo de colonias, de las 1,000 repartidas con los robos de 2022–2023, frente al reparto con los robos de 2024. Azul: patrullas enteras; naranja: cuotas sin redondear. Las líneas son intervalos de confianza de 95% por bootstrap (1,000 repeticiones, semilla 25).</figcaption>
     </figure>
+
+    <figure>
+      <img src="figuras/personal_vs_robos_por_zona.png" alt="Barras por zona con el porcentaje del personal policial en cada turno y el porcentaje de robos denunciados en 2024.">
+      <figcaption>Porcentaje del personal policial de la ciudad en cada zona, por turno (azules), y porcentaje de los robos denunciados en 2024 (naranja).</figcaption>
+    </figure>
+
+    <h3>Tabla 1. Colonias donde más se equivoca la asignación</h3>
+    <!-- inicio tabla 1: la genera analisis/pagina.py, no editar a mano -->
+    <div class="pestanas">
+      <input type="radio" name="vista" id="ver-faltante" checked>
+      <label for="ver-faltante">Les faltaron patrullas</label>
+      <input type="radio" name="vista" id="ver-sobrante">
+      <label for="ver-sobrante">Les sobraron patrullas</label>
+      <input type="radio" name="vista" id="ver-ambas">
+      <label for="ver-ambas">Ambas</label>
+      <div class="vista vista-faltante"><table>
+<thead><tr><th>Colonia</th><th>Alcaldía</th><th class='num'>Robos predichos 2024</th><th class='num'>Robos 2024</th><th class='num'>Patrullas asignadas</th><th class='num'>Patrullas ideales</th><th class='num'>Error sin redondear</th></tr></thead>
+<tbody>
+<tr><td>D M Nacional</td><td>Gustavo A. Madero</td><td class='num'>26.5</td><td class='num'>55</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.92</td></tr>
+<tr><td>Ajusco</td><td>Coyoacan</td><td class='num'>82.5</td><td class='num'>102</td><td class='num'>5</td><td class='num'>6</td><td class='num'>-1.74</td></tr>
+<tr><td>Granjas Mexico</td><td>Iztacalco</td><td class='num'>124.5</td><td class='num'>137</td><td class='num'>7</td><td class='num'>8</td><td class='num'>-1.59</td></tr>
+<tr><td>Cerro De La Estrella</td><td>Iztapalapa</td><td class='num'>26.0</td><td class='num'>44</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.28</td></tr>
+<tr><td>San Rafael</td><td>Cuauhtemoc</td><td class='num'>27.0</td><td class='num'>43</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.16</td></tr>
+<tr><td>Pedregal De Santo Domingo</td><td>Coyoacan</td><td class='num'>123.5</td><td class='num'>129</td><td class='num'>7</td><td class='num'>8</td><td class='num'>-1.16</td></tr>
+<tr><td>Miguel Hidalgo</td><td>Tlahuac</td><td class='num'>34.0</td><td class='num'>49</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.15</td></tr>
+<tr><td>Pueblo De Los Reyes</td><td>Coyoacan</td><td class='num'>22.0</td><td class='num'>38</td><td class='num'>1</td><td class='num'>2</td><td class='num'>-1.13</td></tr>
+<tr><td>Insurgentes Cuicuilco</td><td>Coyoacan</td><td class='num'>28.0</td><td class='num'>43</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.11</td></tr>
+<tr><td>Los Girasoles</td><td>Coyoacan</td><td class='num'>11.5</td><td class='num'>27</td><td class='num'>1</td><td class='num'>2</td><td class='num'>-1.03</td></tr>
+</tbody>
+</table></div>
+      <div class="vista vista-sobrante"><table>
+<thead><tr><th>Colonia</th><th>Alcaldía</th><th class='num'>Robos predichos 2024</th><th class='num'>Robos 2024</th><th class='num'>Patrullas asignadas</th><th class='num'>Patrullas ideales</th><th class='num'>Error sin redondear</th></tr></thead>
+<tbody>
+<tr><td>Zona Centro</td><td>Venustiano Carranza</td><td class='num'>176.5</td><td class='num'>108</td><td class='num'>10</td><td class='num'>7</td><td class='num'>+3.03</td></tr>
+<tr><td>Moctezuma 2a. Seccion</td><td>Venustiano Carranza</td><td class='num'>129.5</td><td class='num'>81</td><td class='num'>7</td><td class='num'>5</td><td class='num'>+2.12</td></tr>
+<tr><td>Morelos</td><td>Venustiano Carranza</td><td class='num'>76.0</td><td class='num'>40</td><td class='num'>4</td><td class='num'>3</td><td class='num'>+1.70</td></tr>
+<tr><td>Desarrollo Urbano Quetzalcoatl</td><td>Iztapalapa</td><td class='num'>133.0</td><td class='num'>92</td><td class='num'>7</td><td class='num'>6</td><td class='num'>+1.63</td></tr>
+<tr><td>Unidad Vicente Guerrero</td><td>Iztapalapa</td><td class='num'>81.0</td><td class='num'>50</td><td class='num'>5</td><td class='num'>3</td><td class='num'>+1.36</td></tr>
+<tr><td>Portales Norte</td><td>Benito Juarez</td><td class='num'>59.0</td><td class='num'>31</td><td class='num'>3</td><td class='num'>2</td><td class='num'>+1.33</td></tr>
+<tr><td>Xalpa</td><td>Iztapalapa</td><td class='num'>59.0</td><td class='num'>32</td><td class='num'>3</td><td class='num'>2</td><td class='num'>+1.26</td></tr>
+<tr><td>Chinampac De Juarez</td><td>Iztapalapa</td><td class='num'>120.0</td><td class='num'>88</td><td class='num'>7</td><td class='num'>5</td><td class='num'>+1.17</td></tr>
+<tr><td>Lomas De San Lorenzo</td><td>Iztapalapa</td><td class='num'>52.5</td><td class='num'>28</td><td class='num'>3</td><td class='num'>2</td><td class='num'>+1.15</td></tr>
+<tr><td>Tacuba</td><td>Miguel Hidalgo</td><td class='num'>111.5</td><td class='num'>81</td><td class='num'>6</td><td class='num'>5</td><td class='num'>+1.13</td></tr>
+</tbody>
+</table></div>
+      <div class="vista vista-ambas"><table>
+<thead><tr><th>Colonia</th><th>Alcaldía</th><th class='num'>Robos predichos 2024</th><th class='num'>Robos 2024</th><th class='num'>Patrullas asignadas</th><th class='num'>Patrullas ideales</th><th class='num'>Error sin redondear</th></tr></thead>
+<tbody>
+<tr><td>Zona Centro</td><td>Venustiano Carranza</td><td class='num'>176.5</td><td class='num'>108</td><td class='num'>10</td><td class='num'>7</td><td class='num'>+3.03</td></tr>
+<tr><td>Moctezuma 2a. Seccion</td><td>Venustiano Carranza</td><td class='num'>129.5</td><td class='num'>81</td><td class='num'>7</td><td class='num'>5</td><td class='num'>+2.12</td></tr>
+<tr><td>D M Nacional</td><td>Gustavo A. Madero</td><td class='num'>26.5</td><td class='num'>55</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.92</td></tr>
+<tr><td>Ajusco</td><td>Coyoacan</td><td class='num'>82.5</td><td class='num'>102</td><td class='num'>5</td><td class='num'>6</td><td class='num'>-1.74</td></tr>
+<tr><td>Morelos</td><td>Venustiano Carranza</td><td class='num'>76.0</td><td class='num'>40</td><td class='num'>4</td><td class='num'>3</td><td class='num'>+1.70</td></tr>
+<tr><td>Desarrollo Urbano Quetzalcoatl</td><td>Iztapalapa</td><td class='num'>133.0</td><td class='num'>92</td><td class='num'>7</td><td class='num'>6</td><td class='num'>+1.63</td></tr>
+<tr><td>Granjas Mexico</td><td>Iztacalco</td><td class='num'>124.5</td><td class='num'>137</td><td class='num'>7</td><td class='num'>8</td><td class='num'>-1.59</td></tr>
+<tr><td>Unidad Vicente Guerrero</td><td>Iztapalapa</td><td class='num'>81.0</td><td class='num'>50</td><td class='num'>5</td><td class='num'>3</td><td class='num'>+1.36</td></tr>
+<tr><td>Portales Norte</td><td>Benito Juarez</td><td class='num'>59.0</td><td class='num'>31</td><td class='num'>3</td><td class='num'>2</td><td class='num'>+1.33</td></tr>
+<tr><td>Cerro De La Estrella</td><td>Iztapalapa</td><td class='num'>26.0</td><td class='num'>44</td><td class='num'>2</td><td class='num'>3</td><td class='num'>-1.28</td></tr>
+</tbody>
+</table></div>
+    </div>
+    <p class="nota">Las 10 colonias con mayor error. Error = patrullas asignadas con 2022–2023 menos patrullas ideales con 2024; negativo, faltaron; positivo, sobraron. Se ordena por el error sin redondear porque con 1,000 patrullas casi todos los errores enteros son de una patrulla y empatan.</p>
+    <!-- fin tabla 1 -->
+
+    <h3>¿A quién perjudica el error?</h3>
+    <p class="pendiente">Escribe aquí tu discusión.</p>
   </section>
+
   <section>
     <h2>Limitaciones</h2>
-    <p>Qué no pueden decir estos datos y qué otra explicación daría la misma figura.</p>
+    <ul>
+      <li><strong>No hay datos de patrullas.</strong> Las 1,000 patrullas son un reparto hipotético, no lo que hizo la policía. No puedo decir que la vigilancia causó el cambio.</li>
+      <li><strong>Denuncias no son delitos.</strong> Según la ENVIPE 2026 del INEGI, en 93.7% de los delitos de 2025 en la Ciudad de México no hubo denuncia o no se abrió carpeta. Si se denuncia distinto en cada colonia, el reparto manda patrullas a donde más se denuncia.</li>
+      <li><strong>El personal no tiene fecha.</strong> Es el estado de fuerza inicial del Programa de Cuadrantes; no se sabe si era igual de 2022 a 2024. Además, el personal por zona no dice cómo se distribuye dentro de cada colonia.</li>
+      <li><strong>Colonia faltante.</strong> Se pierden <span data-cifra="quitadas_sin_lugar">3,627</span> carpetas sin colonia, y pesan más en robo de vehículo.</li>
+      <li><strong>Explicación alternativa: regresión a la media.</strong> Las colonias con conteos muy altos en 2022–2023 tienden a bajar solas y las de en medio a subir, sin que nadie se desplace. Eso produciría la misma figura.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Conclusión</h2>
+    <p class="pendiente">Escribe aquí tu conclusión.</p>
   </section>
 </main>
 <footer>
-  <p>Fuentes: cita aquí los datos. Código: liga a tu repositorio de GitHub.</p>
+  <p>Fuentes: Fiscalía General de Justicia de la Ciudad de México, "Carpetas de investigación FGJ de la Ciudad de México", y Secretaría de Seguridad Ciudadana de la Ciudad de México, "Programa de Cuadrantes – estructura y estado de fuerza inicial" y "Cuadrantes", Portal de Datos Abiertos de la CDMX (datos.cdmx.gob.mx), licencia CC BY 4.0. INEGI, ENVIPE 2026.</p>
+  <p>Código y datos: <a href="https://github.com/mfernandaaguilar2510-jpg/proyecto-m5">github.com/mfernandaaguilar2510-jpg/proyecto-m5</a>.</p>
 </footer>
 </body>
 </html>
