@@ -1,0 +1,16 @@
+zona,turno,alcaldias,cuadrantes,vehiculos,personal
+Centro,1,Cuauhtémoc,105,210,860
+Centro,2,Cuauhtémoc,105,210,538
+Centro,3,Cuauhtémoc,105,210,860
+Norte,1,"Gustavo A. Madero, Venustiano Carranza e Iztacalco",186,372,1291
+Norte,2,"Gustavo A. Madero, Venustiano Carranza e Iztacalco",186,372,1027
+Norte,3,"Gustavo A. Madero, Venustiano Carranza e Iztacalco",186,372,1292
+Oriente,1,"Iztapalapa, Milpa Alta, Tláhuac y Xochimilco",183,366,915
+Oriente,2,"Iztapalapa, Milpa Alta, Tláhuac y Xochimilco",183,366,791
+Oriente,3,"Iztapalapa, Milpa Alta, Tláhuac y Xochimilco",183,366,920
+Poniente,1,"Azcapotzalco, Álvaro Obregón, Cuajimalpa y Miguel Hidalgo",163,326,991
+Poniente,2,"Azcapotzalco, Álvaro Obregón, Cuajimalpa y Miguel Hidalgo",163,326,798
+Poniente,3,"Azcapotzalco, Álvaro Obregón, Cuajimalpa y Miguel Hidalgo",163,326,985
+Sur,1,"Benito Juárez, Coyoacán, Magdalena Contreras y Tlalpan",210,420,1048
+Sur,2,"Benito Juárez, Coyoacán, Magdalena Contreras y Tlalpan",210,420,872
+Sur,3,"Benito Juárez, Coyoacán, Magdalena Contreras y Tlalpan",210,420,1052
